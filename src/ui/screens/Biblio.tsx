@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { sortShelf, visibleFor, type SortMode } from "../../blocks/bibliotheque";
-import { Btn, formatDate, Screen, speak } from "../common";
+import { Btn, formatDate, Screen, speak, visibleText } from "../common";
 import type { ScreenProps } from "../types";
 import type { Book } from "../../domain/types";
 import { nowIso } from "../../state/util";
@@ -23,8 +23,8 @@ export function Bibliotheque({ profile, dispatch, go }: ScreenProps) {
       <Screen title={open.cover?.titre ?? "Mon livre"} onBack={() => setOpen(null)}>
         {open.snapshotPages.map((pg) => (
           <article key={pg.pageId} className="page page-album">
-            <p>{pg.texte}</p>
-            <Btn variant="secondary" onClick={() => speak(pg.texte)}>Écouter</Btn>
+            <p>{visibleText(pg.texte)}</p>
+            <Btn variant="secondary" onClick={() => speak(visibleText(pg.texte))}>Écouter</Btn>
           </article>
         ))}
       </Screen>

@@ -31,9 +31,10 @@ export interface ScreenProps {
   profile: ProfileData | null;
   ctx: Ctx;
   dispatch: (a: Action) => void;
-  go: (route: Route, ctx?: Ctx) => void;
+  /** replace : enchaînement interne d'une unité, ne crée pas d'entrée « retour ». */
+  go: (route: Route, ctx?: Ctx, opts?: { replace?: boolean }) => void;
   /** Passe par l'écran parental (niveau 1 ou 2, §9a.2). */
   gate: (route: Route, ctx?: Ctx) => void;
   /** Fin d'unité (puzzle, quiz, page) : hard stop si le temps d'écran est atteint. */
-  endUnit: (route: Route, ctx?: Ctx) => void;
+  endUnit: (route: Route, ctx?: Ctx, opts?: { replace?: boolean }) => void;
 }

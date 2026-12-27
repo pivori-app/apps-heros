@@ -103,7 +103,6 @@ const FLAG_ROWS: [keyof ParentFlags, string][] = [
   ["microDefis", "Micro-défis après une série (F17)"],
   ["microDefisSocioEmotionnel", "Micro-défis socio-émotionnels (opt-in, F17)"],
   ["bibliotheque", "Bibliothèque (F18)"],
-  ["blagues", "Petites blagues, 6 ans et plus (F14)"],
   ["hardStopSuspendu", "Suspendre le stop du temps d'écran aujourd'hui"],
 ];
 

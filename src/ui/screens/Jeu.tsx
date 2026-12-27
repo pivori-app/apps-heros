@@ -24,7 +24,7 @@ import {
   type ThemeState,
 } from "../../state/selectors";
 import { nowIso } from "../../state/util";
-import { Btn, formatDate, Screen, speak } from "../common";
+import { Btn, formatDate, Screen, speak, visibleText } from "../common";
 import { Puzzle } from "../Puzzle";
 import type { ScreenProps } from "../types";
 
@@ -99,7 +99,7 @@ export function Parcours({ profile, ctx, go }: ScreenProps) {
             <li key={def.id} className="list-item">
               <span>Puzzle {def.index} · {text}</span>
               {st !== "verrouille" && (
-                <Btn variant={st === "fait" ? "secondary" : "primary"} onClick={() => go("puzzle", { themeId: theme.id, puzzleId: def.id })}>
+                <Btn variant={st === "fait" ? "secondary" : "primary"} onClick={() => go("puzzle", { themeId: theme.id, puzzleId: def.id }, { replace: true })}>
                   {st === "fait" ? "Rejouer" : "Jouer"}
                 </Btn>
               )}
@@ -124,7 +124,7 @@ export function PuzzleEcran({ profile, ctx, dispatch, go }: ScreenProps) {
   const solved = useCallback(() => {
     if (!theme || !def) return;
     dispatch({ type: "puzzle/complete", themeId: theme.id, puzzleId: def.id, at: nowIso() });
-    go("quiz", ctx);
+    go("quiz", ctx, { replace: true });
   }, [theme, def, ctx, dispatch, go]);
   if (!profile || !theme || !def) return null;
   return (
@@ -164,7 +164,7 @@ export function Quiz({ ctx, dispatch, go }: ScreenProps) {
           <Btn
             onClick={() => {
               dispatch({ type: "quiz/answer", puzzleId: ctx.puzzleId!, correct });
-              go("page-livre", ctx);
+              go("page-livre", ctx, { replace: true });
             }}
           >
             Continuer
@@ -186,10 +186,10 @@ export function PageLivre({ profile, ctx, endUnit }: ScreenProps) {
     <Screen title={page ? `Page ${page.ordre}` : "Page du livre"}>
       <article className={registre === "L1" ? "page page-album" : "page page-bd"}>
         <div className="page-illustration" aria-hidden="true">{THEMES.find((t) => t.id === ctx.themeId)?.emoji}</div>
-        <p>{page ? page.texte : "Cette page n'est pas encore débloquée."}</p>
+        <p>{page ? visibleText(page.texte) : "Cette page n'est pas encore débloquée."}</p>
       </article>
-      {page && <Btn variant="secondary" onClick={() => speak(page.texte)}>Écouter</Btn>}
-      <Btn onClick={() => endUnit(isLast ? "fin-serie" : "parcours", { themeId: ctx.themeId })}>Continuer</Btn>
+      {page && <Btn variant="secondary" onClick={() => speak(visibleText(page.texte))}>Écouter</Btn>}
+      <Btn onClick={() => endUnit(isLast ? "fin-serie" : "parcours", { themeId: ctx.themeId }, { replace: true })}>Continuer</Btn>
       <p className="hint">{PLACEHOLDER_NOTICE}</p>
     </Screen>
   );
@@ -200,7 +200,7 @@ export function FinSerie({ ctx, go }: ScreenProps) {
   return (
     <Screen title="Série terminée !">
       <p className="lead">{ENCOURAGEMENT_FIN_SERIE}</p>
-      <Btn onClick={() => go("micro-defi", ctx)}>Continuer</Btn>
+      <Btn onClick={() => go("micro-defi", ctx, { replace: true })}>Continuer</Btn>
     </Screen>
   );
 }
@@ -221,7 +221,7 @@ export function MicroDefi({ profile, ctx, dispatch, go }: ScreenProps) {
 
   const afterDefi = () => {
     const finished = !!profile?.books.some((b) => b.themeId === ctx.themeId && isFinishedBook(b));
-    go(finished ? "couverture-fin" : "carte-themes", ctx);
+    go(finished ? "couverture-fin" : "carte-themes", ctx, { replace: true });
   };
 
   useEffect(() => {

@@ -36,13 +36,27 @@ Stack : React 18 + TypeScript (strict) + Vite, tests Vitest. Local-first (§6.1)
 - **ADR-083** : un livre terminé est figé (copie des pages) et ne change plus.
 - **Socio-émotionnel** : 0 point et opt-in parent désactivé par défaut.
 
-## Limites connues (à traiter avant production)
+## Audit (v2.0 du socle) — état réel
 
-- Le puzzle est une version simplifiée (permutation de pièces numérotées), sans illustrations sous licence ni packs DA.
-- Le contenu est **provisoire** : fragments de livre, quiz et micro-défis ne sont ni validés Psycho / Expert Pédagogique / Legal, ni relus culturellement.
-- Pas encore : sync signée (ADR-068/079), proxy IA (aucun appel LLM dans ce socle), packs d'assets DA signés, anecdotes (F13) et blagues (F14), tests d'accessibilité et de photosensibilité, playtests.
-- Le temps d'écran se compte côté appareil (pas de vérification serveur).
-- La liste des 16 écrans est reconstituée : le tableau §4.1 du cahier des charges n'est pas présent dans le texte fourni.
+Vérifié : typecheck, 54 tests (logique + parcours complet dans l'interface jsdom), build, `npm audit` (0 vulnérabilité après mise à jour de vite 6 / vitest 4).
+
+Corrigé suite à l'audit :
+- Navigation par historique navigateur : le bouton « retour » reste dans l'application ; les étapes d'une unité (puzzle → quiz → page → parcours) remplacent leur entrée.
+- Marqueur `[PROVISOIRE]` retiré du texte affiché à l'enfant en production (conservé en développement).
+- Gate parentale renforcée : calcul à deux chiffres + maintien de 3 s (ne remplace pas une vérification parentale).
+- Réglage « blagues » retiré de l'interface (F14 non implémenté).
+
+## Limites connues — bloquantes avant tout usage avec de vrais enfants
+
+- **Vérification parentale (VPC, §9a.2)** : non implémentée. La gate actuelle ne résiste pas à un enfant qui sait lire et calculer.
+- **Chiffrement au repos (§9b.2)** : non implémenté. `localStorage` est en clair. Une clé stockée à côté des données ne protège rien : il faut un trousseau du système (Keychain / Keystore).
+- **Intégrité des snapshots (§9b.4)** : pas de hash ni de signature.
+- **Points et temps d'écran (§6.4, ADR-068/079)** : calculés et stockés sur l'appareil, non signés, rejouables. Le temps d'écran est contournable (changement d'heure, effacement du stockage).
+- **Contenu provisoire** : quiz, fragments de livre et micro-défis ne sont pas validés Psycho, Expert Pédagogique ni Legal.
+- **Accessibilité** : libellés ARIA et tailles de cible posés, mais aucun test lecteur d'écran, zoom 200 % ou contraste mesuré.
+- **Hors périmètre de ce socle** : sync, proxy IA, packs DA signés, anecdotes (F13), playtests.
+- `vite.config.ts` autorise tous les hôtes (`allowedHosts: true`) pour l'aperçu : à restreindre hors aperçu.
+- La liste des 16 écrans est reconstituée : le tableau §4.1 du cahier des charges n'est pas dans le texte fourni.
 
 ## Commandes
 

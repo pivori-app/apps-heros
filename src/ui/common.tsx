@@ -34,3 +34,8 @@ export function formatDate(iso: string | null): string {
   if (!iso) return "";
   return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 }
+
+/** Le préfixe [PROVISOIRE] ne doit jamais atteindre l'enfant en production. */
+export function visibleText(text: string): string {
+  return import.meta.env.DEV ? text : text.replace(/\[PROVISOIRE\]\s*/g, "");
+}

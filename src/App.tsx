@@ -22,19 +22,51 @@ import { Bibliotheque } from "./ui/screens/Biblio";
 const TIMED_ROUTES: Route[] = [
   "carte-themes", "parcours", "puzzle", "quiz", "page-livre", "fin-serie", "micro-defi", "couverture-fin", "bibliotheque",
 ];
+interface HistoryState {
+  route: Route;
+  ctx: Ctx;
+}
+
+const ROUTES: readonly Route[] = [
+  "accueil", "choix-profil", "creation-profil", "parental-gate", "reglages-parent", "recompenses",
+  "carte-themes", "parcours", "puzzle", "quiz", "page-livre", "fin-serie", "micro-defi",
+  "couverture-fin", "hard-stop", "bibliotheque",
+];
+
+function readHistory(): HistoryState {
+  const st = window.history.state as Partial<HistoryState> | null;
+  if (st && ROUTES.includes(st.route as Route)) return { route: st.route as Route, ctx: st.ctx ?? {} };
+  return { route: "accueil", ctx: {} };
+}
+
 // Écrans accessibles sans profil actif.
 const NO_PROFILE_ROUTES: Route[] = ["accueil", "choix-profil", "creation-profil", "parental-gate"];
 
 export function App() {
   const { state, dispatch } = useAppState();
-  const [route, setRoute] = useState<Route>("accueil");
-  const [ctx, setCtx] = useState<Ctx>({});
+  const [route, setRoute] = useState<Route>(() => readHistory().route);
+  const [ctx, setCtx] = useState<Ctx>(() => readHistory().ctx);
   const [gateNext, setGateNext] = useState<{ route: Route; ctx: Ctx }>({ route: "accueil", ctx: {} });
   const profile = activeProfile(state);
 
-  const go = useCallback((r: Route, c: Ctx = {}) => {
+  // Historique navigateur : « retour » et « avant » changent d'écran sans quitter l'application.
+  const go = useCallback((r: Route, c: Ctx = {}, opts: { replace?: boolean } = {}) => {
+    const entry = { route: r, ctx: c } satisfies HistoryState;
+    if (opts.replace) window.history.replaceState(entry, "");
+    else window.history.pushState(entry, "");
     setCtx(c);
     setRoute(r);
+  }, []);
+
+  useEffect(() => {
+    if (!window.history.state) window.history.replaceState({ route: "accueil", ctx: {} } satisfies HistoryState, "");
+    const onPop = () => {
+      const h = readHistory();
+      setRoute(h.route);
+      setCtx(h.ctx);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   const gate = useCallback((r: Route, c: Ctx = {}) => {
@@ -43,9 +75,9 @@ export function App() {
   }, []);
 
   const endUnit = useCallback(
-    (r: Route, c: Ctx = {}) => {
-      if (profile && hardStopDue(profile, todayKey())) go("hard-stop");
-      else go(r, c);
+    (r: Route, c: Ctx = {}, opts: { replace?: boolean } = {}) => {
+      if (profile && hardStopDue(profile, todayKey())) go("hard-stop", {}, opts);
+      else go(r, c, opts);
     },
     [profile, go],
   );
